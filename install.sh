@@ -1,4 +1,6 @@
 #!/bin/bash
+# 3x_ui_xp installer — customized (debranded) fork of MHSanaei/3x-ui.
+# Source and releases: https://github.com/buguage/3x_ui_xp
 
 red='\033[0;31m'
 green='\033[0;32m'
