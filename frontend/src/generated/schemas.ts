@@ -247,6 +247,17 @@ export const SCHEMAS: Record<string, unknown> = {
       "smtpUsername": {
         "type": "string"
       },
+      "staticSiteDir": {
+        "type": "string"
+      },
+      "staticSiteEnable": {
+        "type": "boolean"
+      },
+      "staticSitePort": {
+        "maximum": 65535,
+        "minimum": 0,
+        "type": "integer"
+      },
       "subAnnounce": {
         "type": "string"
       },
@@ -744,6 +755,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "smtpPort",
       "smtpTo",
       "smtpUsername",
+      "staticSiteDir",
+      "staticSiteEnable",
+      "staticSitePort",
       "subAnnounce",
       "subCalendarExpireInclusive",
       "subCertFile",
@@ -1158,6 +1172,17 @@ export const SCHEMAS: Record<string, unknown> = {
       },
       "smtpUsername": {
         "type": "string"
+      },
+      "staticSiteDir": {
+        "type": "string"
+      },
+      "staticSiteEnable": {
+        "type": "boolean"
+      },
+      "staticSitePort": {
+        "maximum": 65535,
+        "minimum": 0,
+        "type": "integer"
       },
       "subAnnounce": {
         "type": "string"
@@ -1666,6 +1691,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "smtpPort",
       "smtpTo",
       "smtpUsername",
+      "staticSiteDir",
+      "staticSiteEnable",
+      "staticSitePort",
       "subAnnounce",
       "subCalendarExpireInclusive",
       "subCertFile",

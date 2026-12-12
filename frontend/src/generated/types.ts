@@ -80,6 +80,9 @@ export interface AllSetting {
   smtpPort: number;
   smtpTo: string;
   smtpUsername: string;
+  staticSiteDir: string;
+  staticSiteEnable: boolean;
+  staticSitePort: number;
   subAnnounce: string;
   subCalendarExpireInclusive: boolean;
   subCertFile: string;
@@ -297,6 +300,9 @@ export interface AllSettingView {
   smtpPort: number;
   smtpTo: string;
   smtpUsername: string;
+  staticSiteDir: string;
+  staticSiteEnable: boolean;
+  staticSitePort: number;
   subAnnounce: string;
   subCalendarExpireInclusive: boolean;
   subCertFile: string;
