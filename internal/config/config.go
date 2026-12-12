@@ -177,6 +177,13 @@ func GetUpdateStatusFilePath() string {
 	return filepath.Join(GetDBFolderPath(), "update-status.json")
 }
 
+// GetDefaultStaticSiteDir returns the default document root of the panel's
+// built-in static site: beside the database, so it survives panel updates
+// and is covered by the same backup habits as the rest of the panel data.
+func GetDefaultStaticSiteDir() string {
+	return filepath.Join(GetDBFolderPath(), "static-site")
+}
+
 // GetDBKind returns the configured database backend: "sqlite" (default) or "postgres".
 func GetDBKind() string {
 	v := strings.ToLower(strings.TrimSpace(os.Getenv("XUI_DB_TYPE")))

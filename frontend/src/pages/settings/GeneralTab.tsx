@@ -538,6 +538,43 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
                   onChange={(e) => updateSetting({ webKeyFile: e.target.value })}
                 />
               </SettingListItem>
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.staticSiteEnable')}
+                description={t('pages.settings.staticSiteEnableDesc')}
+              >
+                <Switch
+                  checked={allSetting.staticSiteEnable}
+                  onChange={(v) => updateSetting({ staticSiteEnable: v })}
+                />
+              </SettingListItem>
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.staticSitePort')}
+                badge={
+                  <DefaultSettingTag settingKey="staticSitePort" value={allSetting.staticSitePort} />
+                }
+                description={t('pages.settings.staticSitePortDesc')}
+              >
+                <InputNumber
+                  value={allSetting.staticSitePort}
+                  min={1}
+                  max={65535}
+                  precision={0}
+                  style={{ width: '100%' }}
+                  onChange={onNumber((v) => updateSetting({ staticSitePort: v }))}
+                />
+              </SettingListItem>
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.staticSiteDir')}
+                description={t('pages.settings.staticSiteDirDesc')}
+              >
+                <Input
+                  value={allSetting.staticSiteDir}
+                  onChange={(e) => updateSetting({ staticSiteDir: e.target.value })}
+                />
+              </SettingListItem>
             </>
           ),
         },

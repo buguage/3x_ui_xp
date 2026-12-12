@@ -62,6 +62,9 @@ var defaultValueMap = map[string]string{
 	"webPort":                 "2053",
 	"webCertFile":             "",
 	"webKeyFile":              "",
+	"staticSiteEnable":        "false",
+	"staticSitePort":          "8444",
+	"staticSiteDir":           config.GetDefaultStaticSiteDir(),
 	"secret":                  random.Seq(32),
 	"panelGuid":               uuid.NewString(),
 	"apiToken":                "",
@@ -821,6 +824,28 @@ func (s *SettingService) SetKeyFile(webKeyFile string) error {
 
 func (s *SettingService) GetKeyFile() (string, error) {
 	return s.getString("webKeyFile")
+}
+
+func (s *SettingService) GetStaticSiteEnable() (bool, error) {
+	return s.getBool("staticSiteEnable")
+}
+
+func (s *SettingService) GetStaticSitePort() (int, error) {
+	port, err := s.getInt("staticSitePort")
+	if err == nil && port == 0 {
+		port = 8444
+	}
+	return port, err
+}
+
+// GetStaticSiteDir returns the static site document root; an empty stored
+// value means the default directory under the panel data folder.
+func (s *SettingService) GetStaticSiteDir() (string, error) {
+	dir, err := s.getString("staticSiteDir")
+	if err == nil && strings.TrimSpace(dir) == "" {
+		dir = config.GetDefaultStaticSiteDir()
+	}
+	return dir, err
 }
 
 func (s *SettingService) GetExpireDiff() (int, error) {

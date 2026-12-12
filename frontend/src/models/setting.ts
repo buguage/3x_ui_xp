@@ -13,6 +13,9 @@ export class AllSetting {
   webPort = 2053;
   webCertFile = '';
   webKeyFile = '';
+  staticSiteEnable = false;
+  staticSitePort = 8444;
+  staticSiteDir = '';
   webBasePath = '/';
   sessionMaxAge = 360;
   publicIpRefreshMinutes = 5;

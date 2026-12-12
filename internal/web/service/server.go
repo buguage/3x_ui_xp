@@ -1859,6 +1859,7 @@ func (s *ServerService) GetMigration() ([]byte, string, error) {
 // destination unreachable on its own address, or impersonating the source.
 var hostBoundSettingKeys = []string{
 	"webListen", "webDomain", "webPort", "webCertFile", "webKeyFile", "webBasePath",
+	"staticSiteEnable", "staticSitePort", "staticSiteDir",
 	"subListen", "subDomain", "subPort", "subCertFile", "subKeyFile", "subURI", "subJsonURI",
 	"secret", "panelGuid",
 	"networkTrafficMode", "networkTrafficInterface",

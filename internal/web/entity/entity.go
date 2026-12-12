@@ -29,13 +29,20 @@ type PanelRestart struct {
 }
 
 type AllSetting struct {
-	WebListen     string `json:"webListen" form:"webListen"`
-	WebDomain     string `json:"webDomain" form:"webDomain"`
-	WebPort       int    `json:"webPort" form:"webPort" validate:"gte=1,lte=65535"`
-	WebCertFile   string `json:"webCertFile" form:"webCertFile"`
-	WebKeyFile    string `json:"webKeyFile" form:"webKeyFile"`
-	WebBasePath   string `json:"webBasePath" form:"webBasePath"`
-	SessionMaxAge int    `json:"sessionMaxAge" form:"sessionMaxAge" validate:"gte=1,lte=525600"`
+	WebListen   string `json:"webListen" form:"webListen"`
+	WebDomain   string `json:"webDomain" form:"webDomain"`
+	WebPort     int    `json:"webPort" form:"webPort" validate:"gte=1,lte=65535"`
+	WebCertFile string `json:"webCertFile" form:"webCertFile"`
+	WebKeyFile  string `json:"webKeyFile" form:"webKeyFile"`
+	// Built-in static site: an HTTPS file server on 127.0.0.1 only, reusing
+	// the panel certificate, meant to sit behind a REALITY inbound as its
+	// target/dest. StaticSiteDir empty means the default under the panel
+	// data folder; StaticSitePort 0 means the default 8444.
+	StaticSiteEnable bool   `json:"staticSiteEnable" form:"staticSiteEnable"`
+	StaticSitePort   int    `json:"staticSitePort" form:"staticSitePort" validate:"gte=0,lte=65535"`
+	StaticSiteDir    string `json:"staticSiteDir" form:"staticSiteDir"`
+	WebBasePath      string `json:"webBasePath" form:"webBasePath"`
+	SessionMaxAge    int    `json:"sessionMaxAge" form:"sessionMaxAge" validate:"gte=1,lte=525600"`
 	// 0 stops refreshing the detected public IP after the first success.
 	PublicIpRefreshMinutes  int    `json:"publicIpRefreshMinutes" form:"publicIpRefreshMinutes" validate:"gte=0,lte=10080"`
 	PublicIpv6Detect        bool   `json:"publicIpv6Detect" form:"publicIpv6Detect"`
@@ -365,6 +372,26 @@ func (s *AllSetting) CheckValid() error {
 
 	if (s.SubPort == s.WebPort) && listenAddressesConflict(s.WebListen, s.SubListen) {
 		return common.NewError("Sub and Web could not use same ip:port, ", s.SubListen, ":", s.SubPort, " & ", s.WebListen, ":", s.WebPort)
+	}
+
+	if s.StaticSitePort == 0 {
+		s.StaticSitePort = 8444
+	}
+	if s.StaticSiteEnable {
+		if s.StaticSitePort < 1 || s.StaticSitePort > math.MaxUint16 {
+			return common.NewError("static site port is not a valid port:", s.StaticSitePort)
+		}
+		if s.StaticSitePort == s.WebPort {
+			return common.NewError("static site and Web could not use same port:", s.StaticSitePort)
+		}
+		if s.SubEnable && s.StaticSitePort == s.SubPort {
+			return common.NewError("static site and Sub could not use same port:", s.StaticSitePort)
+		}
+		// The static site is a REALITY target, so it must terminate TLS with
+		// a certificate covering the inbound SNI; there is no HTTP fallback.
+		if s.WebCertFile == "" || s.WebKeyFile == "" {
+			return common.NewError("static site requires the panel certificate: set webCertFile and webKeyFile first")
+		}
 	}
 
 	if s.WebCertFile != "" || s.WebKeyFile != "" {

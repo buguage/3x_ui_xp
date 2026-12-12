@@ -685,6 +685,12 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 
 	go network.ServeHTTP(s.httpServer, listener, "Web server")
 
+	// Built-in static site (REALITY target). A start failure is logged and
+	// must not take the panel down with it.
+	if err := service.ReloadStaticSite(); err != nil {
+		logger.Error("Static site failed to start:", err)
+	}
+
 	// Create event bus before startTask so jobs can use it
 	s.bus = eventbus.New(eventbus.DefaultBufferSize)
 	service.SetEventBus(s.bus)
@@ -904,6 +910,7 @@ func (s *Server) stop(ctx context.Context, stopXray bool, stopTgBot bool) error 
 	if s.wsHub != nil {
 		s.wsHub.Stop()
 	}
+	service.StopStaticSite()
 	if s.listener != nil {
 		// httpServer.Shutdown already closes the listener; ignore closed errors.
 		if err := s.listener.Close(); err != nil && !errors.Is(err, net.ErrClosed) {

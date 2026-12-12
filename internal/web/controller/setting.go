@@ -143,6 +143,11 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 	oldDiscordToken, _ := a.settingService.GetDiscordBotToken()
 	oldDiscordChannelId, _ := a.settingService.GetDiscordChannelId()
 	oldDiscordRunTime, _ := a.settingService.GetDiscordRunTime()
+	oldStaticSiteEnable, _ := a.settingService.GetStaticSiteEnable()
+	oldStaticSitePort, _ := a.settingService.GetStaticSitePort()
+	oldStaticSiteDir, _ := a.settingService.GetStaticSiteDir()
+	oldWebCertFile, _ := a.settingService.GetCertFile()
+	oldWebKeyFile, _ := a.settingService.GetKeyFile()
 	if twoFactorErr == nil && oldTwoFactor {
 		// Rebinding the authenticator is the same class of change as turning 2FA
 		// off, so both need a current code. Blank still means "unchanged".
@@ -197,6 +202,21 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 	}
 	if err == nil && reloadWechatFunc != nil {
 		reloadWechatFunc()
+	}
+	if err == nil {
+		// Only the static site restarts; panel and Xray keep running. A
+		// start failure (port in use, unusable directory) is reported back
+		// even though the settings themselves were saved.
+		staticSiteChanged := oldStaticSiteEnable != allSetting.StaticSiteEnable ||
+			oldStaticSitePort != allSetting.StaticSitePort ||
+			oldStaticSiteDir != allSetting.StaticSiteDir ||
+			(allSetting.StaticSiteEnable &&
+				(oldWebCertFile != allSetting.WebCertFile || oldWebKeyFile != allSetting.WebKeyFile))
+		if staticSiteChanged {
+			if reloadErr := service.ReloadStaticSite(); reloadErr != nil {
+				err = reloadErr
+			}
+		}
 	}
 	jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifySettings"), err)
 }

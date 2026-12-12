@@ -20,6 +20,7 @@ import dayjs from 'dayjs';
 
 import { selectTagRender } from '@/components/form';
 import { FormField } from '@/components/form/rhf';
+import { HttpUtil } from '@/utils';
 import { UTLS_FINGERPRINT } from '@/schemas/primitives';
 import {
   validateRealityClientVer,
@@ -74,8 +75,37 @@ export default function RealityForm({
 }: RealityFormProps) {
   const { t } = useTranslation();
   const uid = useId();
-  const { getFieldState, trigger } = useFormContext();
+  const { getFieldState, trigger, setValue } = useFormContext();
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [fillingStaticSite, setFillingStaticSite] = useState(false);
+  // Point the REALITY target at the panel's built-in static site. The port
+  // comes from the panel settings (same /setting/all read the TUIC form uses
+  // for the panel certificate); 8444 is the backend default if unreadable.
+  const fillStaticSiteTarget = async () => {
+    setFillingStaticSite(true);
+    try {
+      const msg = await HttpUtil.post('/panel/api/setting/all', undefined, { silent: true });
+      const obj = (msg?.obj ?? {}) as { staticSitePort?: number; staticSiteEnable?: boolean };
+      const port =
+        typeof obj.staticSitePort === 'number' && obj.staticSitePort > 0
+          ? obj.staticSitePort
+          : 8444;
+      setValue('streamSettings.realitySettings.target', `127.0.0.1:${port}`, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      if (msg?.success && obj.staticSiteEnable === false) {
+        messageApi?.warning(t('pages.inbounds.form.staticSiteDisabledHint'));
+      }
+    } catch {
+      setValue('streamSettings.realitySettings.target', '127.0.0.1:8444', {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    } finally {
+      setFillingStaticSite(false);
+    }
+  };
   const mldsa65Seed = useWatch({ name: 'streamSettings.realitySettings.mldsa65Seed' });
   const mldsa65Verify = useWatch({
     name: 'streamSettings.realitySettings.settings.mldsa65Verify',
@@ -167,6 +197,9 @@ export default function RealityForm({
           </Button>
           <Button icon={<SearchOutlined aria-hidden />} onClick={() => setScannerOpen(true)}>
             {t('pages.inbounds.form.findTargets')}
+          </Button>
+          <Button loading={fillingStaticSite} onClick={() => void fillStaticSiteTarget()}>
+            {t('pages.inbounds.form.useStaticSiteTarget')}
           </Button>
         </Space.Compact>
         <span id={`${uid}-target-hint`} hidden>
